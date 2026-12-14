@@ -1,0 +1,217 @@
+---
+/**
+ * Seção 6 — Rodapé e créditos.
+ * O nome do movimento fecha a página construído em blocos: cada letra no alto de um retângulo
+ * de altura diferente, como as placas erguidas uma a uma numa caminhada.
+ * Créditos institucionais serão definidos depois.
+ */
+import { site } from '../conteudo/site';
+
+const marcar = site.mostrarMarcacoesProvisorias;
+
+// Alturas variadas (em % da faixa) e cores da paleta, em ciclo fixo para não mudar a cada build.
+const alturas = [100, 78, 90, 64, 96, 72, 86, 60, 94, 70, 82];
+const cores = ['vinho', 'areia', 'marfim', 'vinho', 'marfim', 'areia'];
+let n = 0;
+const palavras = site.titulo
+  .toUpperCase()
+  .split(' ')
+  .map((palavra) =>
+    [...palavra].map((letra) => {
+      const bloco = { letra, altura: alturas[n % alturas.length], cor: cores[n % cores.length] };
+      n += 1;
+      return bloco;
+    }),
+  );
+---
+
+<footer class="rodape" aria-labelledby="titulo-rodape">
+  <h2 id="titulo-rodape" class="sr-only">Créditos do memorial</h2>
+
+  <p class="rodape__marca" role="img" aria-label={site.titulo}>
+    {palavras.map((blocos) => (
+      <span class="rodape__palavra">
+        {blocos.map((b) => (
+          <span class:list={['rodape__bloco', `rodape__bloco--${b.cor}`]} style={`--altura: ${b.altura}%`}>
+            {b.letra}
+          </span>
+        ))}
+      </span>
+    ))}
+  </p>
+
+  <div class="rodape__colunas">
+    <div>
+      <h3>Memorial</h3>
+      <p>Em memória de {site.homenageada.nome}, {site.homenageada.periodoDeVida}.</p>
+    </div>
+    <div>
+      <h3>Fotografias</h3>
+      <p>
+        Registros de atos e caminhadas em Ribeirão Preto e São Paulo, a partir de 2016. Autoria das
+        imagens em identificação.
+      </p>
+      {marcar && <span class="provisorio">Créditos a confirmar</span>}
+    </div>
+    <div>
+      <h3>Referências</h3>
+      <p>
+        As fontes de cada acontecimento estão na <a href="#linha-do-tempo">linha do tempo</a>. As
+        publicações, no <a href="#acervo">acervo</a>.
+      </p>
+    </div>
+    <div>
+      <h3>Realização</h3>
+      <p>Organizações responsáveis, agradecimentos, contato e créditos de desenvolvimento.</p>
+      {marcar && <span class="provisorio">A definir</span>}
+    </div>
+  </div>
+
+  <div class="rodape__fim">
+    <p>Luana presente.</p>
+    <a class="botao" href="#inicio">Voltar ao início <span class="seta" aria-hidden="true">↑</span></a>
+  </div>
+</footer>
+
+<style>
+  .rodape {
+    padding: clamp(4rem, 7vw, 6rem) var(--margem) 2rem;
+    background: var(--tinta);
+    color: var(--marfim);
+  }
+
+  /* A marca construída em blocos */
+  .rodape__marca {
+    display: flex;
+    align-items: flex-end;
+    gap: clamp(0.75rem, 1.6vw, 1.75rem);
+    height: 34svh;
+    min-height: 12rem;
+    max-height: 22rem;
+  }
+
+  .rodape__palavra {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    height: 100%;
+  }
+
+  .rodape__palavra:nth-child(1) {
+    flex: 7;
+  }
+
+  .rodape__palavra:nth-child(2) {
+    flex: 5;
+  }
+
+  .rodape__palavra:nth-child(3) {
+    flex: 1;
+  }
+
+  .rodape__palavra:nth-child(4) {
+    flex: 5;
+  }
+
+  .rodape__bloco {
+    flex: 1;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    height: var(--altura);
+    padding-top: 0.12em;
+    font-family: var(--display);
+    font-size: clamp(2.25rem, 5.2vw, 6.5rem);
+    line-height: 1;
+    transition: height 0.5s var(--ease);
+  }
+
+  .rodape__marca:hover .rodape__bloco {
+    height: 100%;
+  }
+
+  .rodape__bloco--vinho {
+    background: var(--vinho);
+    color: var(--marfim);
+  }
+
+  .rodape__bloco--areia {
+    background: var(--areia);
+    color: var(--tinta);
+  }
+
+  .rodape__bloco--marfim {
+    background: var(--marfim);
+    color: var(--vinho);
+  }
+
+  .rodape__colunas {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem clamp(1.5rem, 3vw, 3rem);
+    margin-top: 3.5rem;
+    font-size: var(--t-pequeno);
+    line-height: 1.5;
+  }
+
+  .rodape__colunas div {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+
+  .rodape__colunas h3 {
+    font-size: var(--t-lead);
+    color: var(--areia);
+  }
+
+  .rodape__fim {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 4rem;
+  }
+
+  .rodape__fim p {
+    font-family: var(--display);
+    font-size: var(--t-lead);
+    text-transform: uppercase;
+  }
+
+  .rodape__fim .botao:hover {
+    background: var(--marfim);
+    color: var(--tinta);
+  }
+
+  @media (max-width: 899px) {
+    .rodape__marca {
+      flex-wrap: wrap;
+      height: auto;
+      max-height: none;
+      row-gap: 4px;
+    }
+
+    .rodape__palavra {
+      flex: 1 1 100% !important;
+      height: 4.5rem;
+    }
+
+    .rodape__palavra:nth-child(3) {
+      flex: 0 0 18% !important;
+    }
+
+    .rodape__palavra:nth-child(4) {
+      flex: 1 1 70% !important;
+    }
+
+    .rodape__bloco {
+      font-size: 2.25rem;
+    }
+
+    .rodape__colunas {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>

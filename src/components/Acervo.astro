@@ -1,0 +1,326 @@
+---
+/** Seção 4 — Acervo bibliográfico e acadêmico, em carrossel horizontal. */
+import Foto from './Foto.astro';
+import { publicacoes, rotuloTipo } from '../conteudo/publicacoes';
+import { site } from '../conteudo/site';
+
+const marcar = site.mostrarMarcacoesProvisorias;
+// Trabalhos dedicados ao caso primeiro; a ordem do arquivo é mantida dentro de cada grupo.
+const itens = [...publicacoes.filter((p) => p.central), ...publicacoes.filter((p) => !p.central)];
+const tons = ['vinho', 'tinta', 'marfim'] as const;
+---
+
+<section class="acervo" id="acervo" aria-labelledby="titulo-acervo">
+  <div class="margens acervo__cabeca">
+    <h2 id="titulo-acervo" data-entrada>Luana na produção do conhecimento</h2>
+    <div class="acervo__apresentacao" data-entrada>
+      <p>
+        Artigos, trabalhos acadêmicos e produções culturais que estudam o caso de Luana ou que o
+        citam. Um acervo aberto para estudantes, pesquisadoras, jornalistas e militantes.
+      </p>
+      {marcar && <p class="provisorio">Autoria e ano das publicações em levantamento</p>}
+    </div>
+  </div>
+
+  <div class="acervo__carrossel" data-carrossel>
+    <div class="margens acervo__controles">
+      <p class="acervo__contagem" aria-live="polite" data-contagem>{itens.length} publicações</p>
+      <div class="acervo__setas">
+        <button type="button" class="acervo__seta" data-direcao="-1" aria-label="Publicações anteriores">←</button>
+        <button type="button" class="acervo__seta" data-direcao="1" aria-label="Próximas publicações">→</button>
+      </div>
+    </div>
+
+    <ul
+      class="acervo__estante"
+      data-estante
+      tabindex="0"
+      aria-label="Publicações. Use as setas do teclado para navegar."
+    >
+      {itens.map((pub, i) => {
+        const tom = tons[i % tons.length];
+        return (
+          <li class="publicacao" data-publicacao>
+            <article aria-labelledby={`pub-${pub.id}`}>
+              {pub.capa ? (
+                <Foto foto={pub.capa} class="publicacao__capa-foto" legenda={false} sizes="20rem" />
+              ) : (
+                <div class:list={['publicacao__capa', `publicacao__capa--${tom}`]} aria-hidden="true">
+                  <span class="publicacao__capa-tipo">{rotuloTipo[pub.tipo]}</span>
+                  <span class="publicacao__capa-titulo">{pub.titulo}</span>
+                  {pub.autores && <span class="publicacao__capa-autoria">{pub.autores.join(', ')}</span>}
+                </div>
+              )}
+              <div class="publicacao__info">
+                <p class="publicacao__meta">
+                  {rotuloTipo[pub.tipo]}
+                  {pub.ano && <> · {pub.ano}</>}
+                  {pub.autores && <> · {pub.autores.join(', ')}</>}
+                </p>
+                {/* Sem capa fotográfica, o título já aparece composto na capa tipográfica. */}
+                <h3 id={`pub-${pub.id}`} class:list={{ 'sr-only': !pub.capa }}>{pub.titulo}</h3>
+                <p class="publicacao__descricao">{pub.descricao}</p>
+                {pub.trecho && (
+                  <details>
+                    <summary>Trecho sobre Luana</summary>
+                    <blockquote>{pub.trecho}</blockquote>
+                  </details>
+                )}
+                {pub.referencia && <p class="publicacao__referencia">{pub.referencia}</p>}
+                {pub.url && (
+                  <a class="botao publicacao__botao" href={pub.url} target="_blank" rel="noopener">
+                    Acessar publicação <span class="seta" aria-hidden="true">↗</span>
+                    <span class="sr-only">(abre em nova aba)</span>
+                  </a>
+                )}
+              </div>
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  </div>
+</section>
+
+<script>
+  import { iniciarCarrossel } from '../scripts/carrossel';
+  iniciarCarrossel();
+</script>
+
+<style>
+  /* ——— Acervo · uma banca de impressos sobre o campo areia ——— */
+  .acervo {
+    margin-top: var(--vao-secao);
+    padding-block: clamp(4rem, 7vw, 6.5rem);
+    background: var(--areia);
+  }
+
+  .acervo__cabeca {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1.5rem clamp(2rem, 5vw, 5rem);
+    align-items: end;
+  }
+
+  h2 {
+    font-size: var(--t-cabeca);
+  }
+
+  .acervo__apresentacao {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+    max-width: 44ch;
+  }
+
+  .acervo__controles {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    margin-bottom: 1.5rem;
+  }
+
+  .acervo__contagem {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .acervo__setas {
+    display: flex;
+    gap: 0.4rem;
+  }
+
+  .acervo__seta {
+    width: 3.5rem;
+    height: 3.5rem;
+    border: 0;
+    background: var(--tinta);
+    color: var(--marfim);
+    font-size: 1.35rem;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease,
+      transform 0.2s var(--ease);
+  }
+
+  .acervo__seta:hover {
+    background: var(--vinho);
+  }
+
+  .acervo__seta:active {
+    transform: translateY(2px);
+  }
+
+  .acervo__seta:disabled {
+    background: var(--marfim);
+    color: var(--tinta);
+    opacity: 0.5;
+    cursor: default;
+  }
+
+  .acervo__estante {
+    display: flex;
+    gap: clamp(1rem, 2vw, 1.75rem);
+    /* A estante fica dentro das margens da página: os impressos são cortados na margem, não na tela */
+    margin: 0 var(--margem);
+    padding: 0.75rem 0 1rem;
+    list-style: none;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .acervo__estante::-webkit-scrollbar {
+    display: none;
+  }
+
+  .acervo__estante:global(.arrastando) {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .acervo__estante:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .publicacao {
+    /* position: relative mantém os textos ocultos (sr-only) dentro da área rolável */
+    position: relative;
+    flex: 0 0 clamp(16.5rem, 23vw, 20.5rem);
+    scroll-snap-align: start;
+  }
+
+  .publicacao article {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    height: 100%;
+  }
+
+  /* Capa de impresso: o título composto como num panfleto */
+  .publicacao__capa {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    aspect-ratio: 3 / 4;
+    padding: 1.4rem 1.3rem;
+    overflow: hidden;
+    transition: transform 0.45s var(--ease);
+  }
+
+  .publicacao article:hover .publicacao__capa {
+    transform: rotate(-1.5deg) translateY(-4px);
+  }
+
+  .publicacao__capa--vinho {
+    background: var(--vinho);
+    color: var(--marfim);
+  }
+
+  .publicacao__capa--tinta {
+    background: var(--tinta);
+    color: var(--marfim);
+  }
+
+  .publicacao__capa--marfim {
+    background: var(--marfim);
+    color: var(--tinta);
+  }
+
+  .publicacao__capa-tipo {
+    font-size: var(--t-pequeno);
+    font-weight: 600;
+  }
+
+  .publicacao__capa-titulo {
+    font-family: var(--display);
+    font-size: var(--t-lead);
+    line-height: 1;
+    text-transform: uppercase;
+    display: -webkit-box;
+    -webkit-line-clamp: 8;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .publicacao__capa-autoria {
+    margin-top: auto;
+    font-size: var(--t-pequeno);
+  }
+
+  .publicacao__info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.7rem;
+    flex: 1;
+  }
+
+  .publicacao__meta {
+    font-size: var(--t-pequeno);
+    font-weight: 600;
+  }
+
+  .publicacao h3 {
+    font-size: var(--t-lead);
+    line-height: 1;
+  }
+
+  .publicacao__descricao {
+    font-size: var(--t-corpo);
+    line-height: 1.5;
+  }
+
+  details {
+    font-size: var(--t-pequeno);
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+
+  details blockquote {
+    margin: 0.6rem 0 0;
+    font-size: var(--t-corpo);
+    line-height: 1.45;
+  }
+
+  .publicacao__referencia {
+    font-size: var(--t-pequeno);
+  }
+
+  .publicacao__botao {
+    margin-top: auto;
+    min-height: 2.75rem;
+    padding: 0.65rem 1.1rem;
+    font-size: var(--t-pequeno);
+    background: var(--tinta);
+  }
+
+  .publicacao__botao:hover {
+    background: var(--vinho);
+  }
+
+  @media (max-width: 899px) {
+    .acervo__cabeca {
+      grid-template-columns: 1fr;
+    }
+
+    h2 {
+      font-size: 12vw;
+    }
+
+    .publicacao {
+      flex-basis: min(78vw, 20rem);
+    }
+  }
+</style>

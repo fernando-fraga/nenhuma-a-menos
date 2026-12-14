@@ -1,0 +1,674 @@
+---
+/**
+ * Seção 3 — Linha do tempo interativa.
+ *
+ * Sem JavaScript, em telas pequenas ou com movimento reduzido: lista vertical navegável.
+ * Em telas grandes: o scroll vertical conduz a narrativa na horizontal (ver scripts/linha-do-tempo.ts).
+ */
+import Foto from './Foto.astro';
+import { acontecimentos } from '../conteudo/acontecimentos';
+import { marcos } from '../conteudo/marcos';
+import { citacaoPorId } from '../conteudo/citacoes';
+import { site } from '../conteudo/site';
+import type { Acontecimento } from '../conteudo/tipos';
+
+const marcar = site.mostrarMarcacoesProvisorias;
+
+const ordenados = [...acontecimentos].sort((a, b) => a.ordenacao.localeCompare(b.ordenacao));
+
+const marcoDe = (ev: Acontecimento) => {
+  if (ev.marco) return ev.marco;
+  const ano = Number(ev.ordenacao.slice(0, 4));
+  return [...marcos].reverse().find((m) => m.aPartirDe <= ano)?.id ?? marcos[0].id;
+};
+
+/** Data ampliada que abre um novo ano na narrativa. */
+const anoDe = (ev: Acontecimento) => {
+  if (marcoDe(ev) === 'hoje') return 'Hoje';
+  const decada = /D[ée]cada de \d{2}(\d)0/.exec(ev.exibicao);
+  if (decada) return `Anos ${decada[1]}0`;
+  return ev.ordenacao.slice(0, 4);
+};
+
+let anoAnterior = '';
+const eventos = ordenados.map((ev, indice) => {
+  const ano = anoDe(ev);
+  const novoAno = ano !== anoAnterior;
+  anoAnterior = ano;
+  const temFoto = Boolean(ev.fotos?.length);
+  return {
+    ...ev,
+    indice,
+    marcoId: marcoDe(ev),
+    ano,
+    novoAno,
+    mostrarData: !(novoAno && ev.exibicao === ano),
+    tipo: ev.transicao ? 'transicao' : temFoto ? 'foto' : 'texto',
+    cit: citacaoPorId(ev.citacao),
+  };
+});
+
+const primeiroDoMarco = Object.fromEntries(
+  marcos.map((m) => [m.id, eventos.find((e) => e.marcoId === m.id)?.id]).filter(([, id]) => id),
+);
+const marcosUsados = marcos.filter((m) => primeiroDoMarco[m.id]);
+---
+
+<section
+  class="tl"
+  id="linha-do-tempo"
+  aria-labelledby="titulo-tl"
+  data-linha-do-tempo
+  data-marcos={JSON.stringify(marcosUsados.map((m) => m.id))}
+>
+  <div class="margens tl__intro">
+    <h2 id="titulo-tl" data-entrada>Linha do tempo</h2>
+    <p class="tl__chamada" data-entrada>
+      Da infância em Ribeirão Preto à luta que continua: {eventos.length} momentos da vida e da memória de Luana.
+    </p>
+    <nav class="tl__atalhos" aria-label="Ir para um período da linha do tempo" data-entrada>
+      <ul>
+        {marcosUsados.map((m) => (
+          <li><a href={`#ev-${primeiroDoMarco[m.id]}`}>{m.rotulo}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <a class="tl__pular sr-only-foco" href="#acervo">Pular a linha do tempo</a>
+  </div>
+
+  <div class="tl__palco" data-palco>
+    <div class="tl__janela">
+    <ol class="tl__trilho" data-trilho>
+      <li class="tl__capitulo" aria-hidden="true" data-capitulo>
+        <p class="tl__capitulo-texto"><span>A vida</span> <span>de Luana</span></p>
+      </li>
+
+      {eventos.map((ev) => (
+        <li
+          class:list={['tl__evento', `tl__evento--${ev.tipo}`, { 'tl__evento--memoria': ev.periodo === 'memoria' }]}
+          id={`ev-${ev.id}`}
+          data-evento
+          data-indice={ev.indice}
+          data-marco={ev.marcoId}
+          data-rotulo={`${ev.exibicao}: ${ev.titulo}`}
+        >
+          {ev.tipo !== 'texto' && ev.fotos && (
+            <div class="tl__midia" data-midia>
+              <Foto
+                foto={ev.fotos[0]}
+                memoria={ev.periodo === 'memoria' && !ev.transicao}
+                sizes="(min-width: 900px) 45vw, 100vw"
+              />
+            </div>
+          )}
+
+          <div class="tl__conteudo">
+            {ev.novoAno && <p class="tl__ano" aria-hidden={ev.mostrarData ? 'true' : undefined}>{ev.ano}</p>}
+            {ev.mostrarData && <p class="tl__data"><time datetime={ev.ordenacao.startsWith('9999') ? undefined : ev.ordenacao}>{ev.exibicao}</time></p>}
+            <h3 class="tl__titulo">{ev.titulo}</h3>
+            <p class="tl__descricao">{ev.descricao}</p>
+
+            {ev.transicao && (
+              <p class="tl__passagem">A partir daqui, a memória de Luana e a luta por justiça.</p>
+            )}
+
+            {ev.cit && (
+              <blockquote class="tl__citacao">
+                <p>“{ev.cit.texto}”</p>
+                <footer>
+                  {ev.cit.autor}
+                  {ev.cit.url ? <>, <a href={ev.cit.url} rel="noopener" target="_blank">fonte</a></> : <>, {ev.cit.fonte}</>}
+                </footer>
+              </blockquote>
+            )}
+
+            {(ev.fonte || ev.referencias?.length) && (
+              <div class="tl__fontes">
+                {ev.fonte && <p>Fonte: {ev.fonte}</p>}
+                {ev.referencias && (
+                  <ul>
+                    {ev.referencias.map((r) => (
+                      <li>
+                        {r.url ? <a href={r.url} rel="noopener" target="_blank">{r.rotulo}<span class="sr-only"> (abre em nova aba)</span></a> : r.rotulo}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+
+            {marcar && ev.provisorio && <span class="provisorio">Informação a confirmar</span>}
+          </div>
+        </li>
+      ))}
+    </ol>
+    </div>
+
+    <div class="tl__indicador" data-indicador hidden>
+      <div class="tl__regua">
+        <div class="tl__preenchimento" data-preenchimento></div>
+        <ol class="tl__marcos">
+          {marcosUsados.map((m, i) => (
+            <li style={`--pos: ${marcosUsados.length > 1 ? i / (marcosUsados.length - 1) : 0}`}>
+              <button type="button" data-ir-marco={m.id} aria-label={`Ir para ${m.rotulo}`}>
+                <span class="tl__ponto" aria-hidden="true"></span>
+                <span class="tl__marco-rotulo">{m.rotulo}</span>
+              </button>
+            </li>
+          ))}
+        </ol>
+      </div>
+      <div class="tl__controles">
+        <button type="button" class="tl__passo" data-passo="-1" aria-label="Acontecimento anterior">←</button>
+        <p class="tl__atual" aria-live="polite" data-atual></p>
+        <button type="button" class="tl__passo" data-passo="1" aria-label="Próximo acontecimento">→</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { iniciarLinhaDoTempo } from '../scripts/linha-do-tempo';
+  iniciarLinhaDoTempo();
+</script>
+
+<style>
+  /* ——— Linha do tempo · vida no marfim, memória no campo preto ——— */
+  .tl {
+    padding-top: var(--vao-secao);
+    background: var(--marfim);
+  }
+
+  .tl__intro {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 1.75rem clamp(2rem, 4vw, 4rem);
+    align-items: end;
+    padding-bottom: clamp(3rem, 5vw, 4.5rem);
+  }
+
+  .tl__intro h2 {
+    font-size: var(--t-grito);
+    white-space: nowrap;
+    color: var(--tinta);
+  }
+
+  .tl__chamada {
+    max-width: 24ch;
+    padding-bottom: 0.4rem;
+    font-size: var(--t-lead);
+    line-height: 1.3;
+  }
+
+  .tl__atalhos {
+    grid-column: 1 / -1;
+  }
+
+  .tl__atalhos ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl__atalhos a {
+    display: inline-block;
+    padding: 0.55rem 0.9rem 0.45rem;
+    background: var(--tinta);
+    color: var(--marfim);
+    font-family: var(--display);
+    font-size: var(--t-lead);
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+  }
+
+  .tl__atalhos a:hover {
+    background: var(--vinho);
+  }
+
+  .tl__pular:focus {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0;
+    clip: auto;
+    overflow: visible;
+    white-space: normal;
+    grid-column: 1 / -1;
+  }
+
+  .sr-only-foco:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+
+  /* ——— Modo vertical (padrão) ——— */
+  .tl__trilho {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tl__capitulo {
+    padding: 0 var(--margem) 2rem;
+  }
+
+  .tl__capitulo-texto span {
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .tl__capitulo-texto {
+    font-family: var(--display);
+    font-size: var(--t-cabeca);
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--vinho);
+  }
+
+  .tl__evento {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem clamp(2rem, 4vw, 4rem);
+    align-items: start;
+    padding: clamp(4.5rem, 8vw, 6rem) var(--margem);
+    scroll-margin-top: 1rem;
+  }
+
+  .tl__evento--texto .tl__conteudo {
+    grid-column: 1 / -1;
+    max-width: 40rem;
+  }
+
+  /* Depois de 13 de abril de 2016: o campo preto da memória */
+  .tl__evento--memoria {
+    background: var(--tinta);
+    color: var(--marfim);
+  }
+
+  .tl__conteudo {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.8rem;
+  }
+
+  .tl__ano {
+    font-family: var(--display);
+    font-size: var(--t-grito);
+    line-height: 0.84;
+    text-transform: uppercase;
+    color: var(--vinho);
+    font-variant-numeric: lining-nums;
+  }
+
+  .tl__evento--memoria .tl__ano {
+    color: var(--areia);
+  }
+
+  .tl__data {
+    font-weight: 600;
+    font-size: var(--t-pequeno);
+  }
+
+  .tl__titulo {
+    font-size: var(--t-lead);
+    line-height: 0.95;
+    max-width: 20ch;
+  }
+
+  .tl__descricao {
+    max-width: 46ch;
+  }
+
+  .tl__passagem {
+    font-family: var(--display);
+    font-size: var(--t-lead);
+    line-height: 1;
+    text-transform: uppercase;
+    color: var(--areia);
+  }
+
+  .tl__citacao {
+    margin: 0.5rem 0 0;
+    padding: 1.1rem 1.25rem;
+    max-width: 46ch;
+    background: var(--areia);
+    color: var(--tinta);
+  }
+
+  .tl__evento--memoria .tl__citacao {
+    background: var(--tinta-2);
+    color: var(--marfim);
+  }
+
+  .tl__citacao p {
+    font-weight: 500;
+    line-height: 1.4;
+  }
+
+  .tl__citacao footer {
+    margin-top: 0.6rem;
+    font-size: var(--t-pequeno);
+  }
+
+  .tl__fontes {
+    font-size: var(--t-pequeno);
+    line-height: 1.45;
+    max-width: 52ch;
+  }
+
+  .tl__evento--memoria .tl__fontes {
+    color: var(--areia);
+  }
+
+  .tl__fontes ul {
+    margin: 0.35rem 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .tl__fontes a::after {
+    content: ' ↗';
+  }
+
+  .tl__midia :global(.foto) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .tl__midia :global(img) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .tl__evento--memoria .tl__midia :global(figcaption) {
+    color: var(--areia);
+  }
+
+  /* A passagem: campo vinho, e a fotografia perde a cor à medida que se avança */
+  .tl__evento--transicao {
+    background: var(--vinho);
+    color: var(--marfim);
+  }
+
+  .tl__evento--transicao .tl__ano {
+    color: var(--marfim);
+  }
+
+  .tl__evento--transicao .tl__fontes {
+    color: var(--marfim);
+  }
+
+  .tl__evento--transicao .tl__midia :global(.foto) {
+    aspect-ratio: 4 / 5;
+    filter: grayscale(var(--cinza, 1));
+  }
+
+  @media (max-width: 899px) {
+    .tl__intro,
+    .tl__evento {
+      grid-template-columns: 1fr;
+    }
+
+    .tl__evento--transicao .tl__midia {
+      width: min(100%, 26rem);
+    }
+
+    .tl__intro h2 {
+      font-size: 17vw;
+      white-space: normal;
+    }
+
+    .tl__ano {
+      font-size: 24vw;
+    }
+  }
+
+  /* ——— Modo horizontal (ativado por script em telas grandes) ——— */
+  .tl:global(.is-horizontal) .tl__atalhos {
+    display: none;
+  }
+
+  .tl:global(.is-horizontal) .tl__palco {
+    position: relative;
+    height: 100svh;
+    overflow: clip;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* A janela da trilha respeita as margens da página: nada encosta na borda da tela */
+  .tl:global(.is-horizontal) .tl__janela {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    margin-inline: var(--margem);
+    overflow: clip;
+  }
+
+  .tl:global(.is-horizontal) .tl__trilho {
+    flex: none;
+    height: 100%;
+    flex-direction: row;
+    align-items: stretch;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .tl:global(.is-horizontal) .tl__capitulo {
+    display: flex;
+    align-items: center;
+    width: 40vw;
+    padding: 0;
+  }
+
+  .tl:global(.is-horizontal) .tl__capitulo-texto {
+    font-size: var(--t-grito);
+  }
+
+  .tl:global(.is-horizontal) .tl__capitulo-texto span {
+    display: block;
+  }
+
+  .tl:global(.is-horizontal) .tl__evento {
+    display: flex;
+    align-items: center;
+    gap: clamp(2rem, 3.5vw, 3.5rem);
+    padding: clamp(1.5rem, 5vh, 3.5rem) clamp(1.5rem, 3vw, 3rem);
+    height: 100%;
+  }
+
+  .tl:global(.is-horizontal) .tl__evento--texto {
+    width: clamp(22rem, 28vw, 28rem);
+  }
+
+  .tl:global(.is-horizontal) .tl__evento--texto .tl__conteudo {
+    max-width: none;
+  }
+
+  .tl:global(.is-horizontal) .tl__evento--foto {
+    width: clamp(44rem, 64vw, 62rem);
+  }
+
+  .tl:global(.is-horizontal) .tl__evento--foto .tl__midia {
+    flex: 0 0 56%;
+    height: min(64vh, 40rem);
+  }
+
+  .tl:global(.is-horizontal) .tl__evento--foto .tl__conteudo {
+    flex: 1;
+  }
+
+  .tl:global(.is-horizontal) .tl__midia :global(.foto),
+  .tl:global(.is-horizontal) .tl__midia :global(img) {
+    height: 100%;
+    aspect-ratio: auto;
+  }
+
+  .tl:global(.is-horizontal) .tl__midia :global(.foto) {
+    min-height: 0;
+  }
+
+  .tl:global(.is-horizontal) .tl__midia :global(figcaption) {
+    flex: none;
+  }
+
+  .tl:global(.is-horizontal) .tl__midia :global(picture),
+  .tl:global(.is-horizontal) .tl__midia :global(img) {
+    flex: 1;
+    min-height: 0;
+  }
+
+  .tl:global(.is-horizontal) .tl__evento--transicao {
+    width: 100vw;
+    padding: clamp(2rem, 6vh, 4.5rem) var(--margem);
+  }
+
+  .tl:global(.is-horizontal) .tl__evento--transicao .tl__midia {
+    flex: 0 0 auto;
+    height: min(70vh, 44rem);
+    aspect-ratio: 4 / 5;
+  }
+
+  .tl:global(.is-horizontal) .tl__evento--transicao .tl__conteudo {
+    max-width: 38rem;
+  }
+
+  .tl:global(.is-horizontal) .tl__evento:last-child {
+    padding-right: 18vw;
+  }
+
+  /* ——— Indicador: a faixa de baixo, como a emenda do cartaz da abertura ——— */
+  .tl__indicador {
+    flex: none;
+    padding: 1rem var(--margem) clamp(0.9rem, 2.5vh, 1.5rem);
+    background: var(--tinta);
+    color: var(--marfim);
+  }
+
+  .tl__regua {
+    position: relative;
+    height: 3.4rem;
+    margin-inline: 1.5rem;
+  }
+
+  .tl__regua::before,
+  .tl__preenchimento {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0.45rem;
+    height: 6px;
+    background: var(--tinta-2);
+  }
+
+  .tl__preenchimento {
+    background: var(--areia);
+    transform-origin: left center;
+    transform: scaleX(var(--progresso, 0));
+  }
+
+  .tl__marcos {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tl__marcos li {
+    position: absolute;
+    top: 0;
+    left: calc(var(--pos) * 100%);
+    transform: translateX(-50%);
+  }
+
+  .tl__marcos button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0 0.4rem 0.2rem;
+    background: none;
+    border: 0;
+    color: var(--areia);
+    font: 500 var(--t-pequeno) / 1 var(--texto);
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+  }
+
+  .tl__ponto {
+    width: 1rem;
+    height: 1rem;
+    background: var(--tinta-2);
+    transition:
+      background-color 0.3s ease,
+      transform 0.3s var(--ease);
+  }
+
+  .tl__marcos button:hover .tl__ponto {
+    transform: scale(1.25);
+  }
+
+  .tl__marcos button[data-passado] .tl__ponto {
+    background: var(--areia);
+  }
+
+  .tl__marcos button[aria-current='true'] {
+    color: var(--marfim);
+  }
+
+  .tl__marcos button[aria-current='true'] .tl__ponto {
+    background: var(--marfim);
+    transform: scale(1.4);
+  }
+
+  .tl__controles {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 0.2rem;
+  }
+
+  .tl__atual {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--t-pequeno);
+  }
+
+  .tl__passo {
+    flex: none;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 0;
+    background: var(--marfim);
+    color: var(--tinta);
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .tl__passo:hover {
+    background: var(--areia);
+  }
+
+  .tl__passo:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+</style>

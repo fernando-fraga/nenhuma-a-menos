@@ -1,0 +1,5 @@
+dist/
+.astro/
+node_modules/
+.taste-skill/
+.DS_Store

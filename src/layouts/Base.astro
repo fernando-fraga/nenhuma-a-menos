@@ -1,0 +1,71 @@
+---
+import '@fontsource/anton/latin-400.css';
+import '@fontsource-variable/work-sans/index.css';
+import '../styles/global.css';
+import { site } from '../conteudo/site';
+
+interface Props {
+  titulo?: string;
+  descricao?: string;
+}
+
+const { titulo = site.titulo, descricao = site.descricao } = Astro.props;
+// Caminhos de arquivos de public/ precisam do prefixo do GitHub Pages (base em astro.config.mjs).
+const base = import.meta.env.BASE_URL.replace(/\/?$/, '/');
+const urlCanonica = new URL(Astro.url.pathname, Astro.site ?? site.url);
+// PROVISÓRIO: imagem de compartilhamento tipográfica. Substituir por uma foto de Luana em vida.
+const imagemCompartilhamento = new URL(`${base}compartilhamento.png`, Astro.site ?? site.url);
+---
+
+<!doctype html>
+<html lang={site.idioma}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{titulo}</title>
+    <meta name="description" content={descricao} />
+    <link rel="canonical" href={urlCanonica} />
+    <meta name="theme-color" content="#722f37" />
+    <link rel="icon" href={`${base}favicon.svg`} type="image/svg+xml" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:site_name" content={site.titulo} />
+    <meta property="og:title" content={titulo} />
+    <meta property="og:description" content={descricao} />
+    <meta property="og:url" content={urlCanonica} />
+    <meta property="og:image" content={imagemCompartilhamento} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Nenhuma Luana a Menos — memorial de Luana Barbosa dos Reis, 1981–2016." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={titulo} />
+    <meta name="twitter:description" content={descricao} />
+    <meta name="twitter:image" content={imagemCompartilhamento} />
+
+    <script type="application/ld+json" set:html={JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: site.titulo,
+      description: descricao,
+      inLanguage: site.idioma,
+      about: {
+        '@type': 'Person',
+        name: site.homenageada.nome,
+        birthDate: '1981-11-12',
+        deathDate: '2016-04-13',
+      },
+    })} />
+
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('js-anima');
+      }
+    </script>
+  </head>
+  <body>
+    <a class="pular" href="#conteudo">Pular para o conteúdo</a>
+    <slot />
+  </body>
+</html>

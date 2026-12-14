@@ -1,0 +1,328 @@
+---
+/**
+ * Seção 5 — Mobilização popular e luta por justiça. Fotografias em preto e branco.
+ * A faixa de palavras de ordem, a fotografia da faixa da caminhada, quem sustenta a luta,
+ * um muro de lambe-lambes e o cartão de resposta da vaquinha.
+ */
+import Foto from './Foto.astro';
+import Faixa from './Faixa.astro';
+import { mobilizacao } from '../conteudo/mobilizacao';
+import { citacaoPorId } from '../conteudo/citacoes';
+import { site } from '../conteudo/site';
+
+const cit = citacaoPorId(mobilizacao.citacao);
+const temLink = Boolean(site.vaquinhaUrl);
+const marcar = site.mostrarMarcacoesProvisorias;
+const galeria = mobilizacao.galeria;
+---
+
+<section class="luta" id="luta" aria-labelledby="titulo-luta">
+  <Faixa />
+
+  <div class="margens luta__abertura">
+    <h2 id="titulo-luta" data-entrada>{mobilizacao.titulo}</h2>
+    <p class="luta__intro" data-entrada>{mobilizacao.abertura}</p>
+  </div>
+
+  <div class="luta__destaque" data-obturador>
+    <Foto foto={mobilizacao.destaque} memoria sizes="100vw" />
+  </div>
+
+  <div class="margens luta__frentes">
+    <h3 class="sr-only">Quem sustenta a luta</h3>
+    {mobilizacao.frentes.map((f) => (
+      <div class="luta__frente" data-entrada>
+        <h4>{f.nome}</h4>
+        <div>
+          <p>{f.texto}</p>
+          <p class="luta__fonte">Fonte: {f.fonte}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <div class="luta__muro">
+    <div class="margens luta__galeria">
+      {galeria.map((foto, i) => (
+        <div class:list={['luta__foto', `luta__foto--${i + 1}`]} data-entrada>
+          <Foto foto={foto} memoria sizes="(min-width: 900px) 40vw, 100vw" />
+        </div>
+      ))}
+    </div>
+
+    {cit && (
+      <figure class="margens luta__citacao" data-entrada>
+        <blockquote>
+          <p>“{cit.texto}”</p>
+        </blockquote>
+        <figcaption>
+          {cit.autor}, {cit.data}.
+          {cit.url && <> <a href={cit.url} target="_blank" rel="noopener">Ver fonte<span class="sr-only"> (abre em nova aba)</span></a></>}
+        </figcaption>
+      </figure>
+    )}
+  </div>
+
+  <!-- O cartão de resposta: o convite à ação como um impresso sobre o campo vinho -->
+  <div class="luta__chamada">
+    <p class="luta__chamada-texto" data-entrada>{mobilizacao.chamada.texto}</p>
+    <div class="luta__cartao" data-entrada>
+      <h3>{mobilizacao.chamada.titulo}</h3>
+      {temLink ? (
+        <a class="botao botao--tinta luta__acao" href={site.vaquinhaUrl} target="_blank" rel="noopener">
+          {mobilizacao.chamada.botao} <span class="seta" aria-hidden="true">→</span>
+          <span class="sr-only">(abre em nova aba)</span>
+        </a>
+      ) : (
+        <>
+          <a class="botao botao--tinta luta__acao" aria-disabled="true" role="link" aria-describedby="vaquinha-pendente">
+            {mobilizacao.chamada.botao} <span class="seta" aria-hidden="true">→</span>
+          </a>
+          {marcar && <span class="provisorio" id="vaquinha-pendente">Link da campanha a definir</span>}
+        </>
+      )}
+    </div>
+  </div>
+</section>
+
+<style>
+  .luta__abertura {
+    display: flex;
+    flex-direction: column;
+    gap: 1.75rem;
+    padding-top: var(--vao-secao);
+    padding-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+
+  h2 {
+    font-size: clamp(2.5rem, 7.4vw, 9rem);
+    color: var(--tinta);
+  }
+
+  .luta__intro {
+    max-width: 38ch;
+    font-size: var(--t-lead);
+    line-height: 1.3;
+  }
+
+  /* A fotografia da faixa, de borda a borda */
+  .luta__destaque :global(.foto__quadro) {
+    height: min(82svh, 56rem);
+  }
+
+  .luta__destaque :global(figcaption) {
+    padding-inline: var(--margem);
+  }
+
+  /* Quem sustenta a luta: o nome grande à esquerda, o texto à direita */
+  .luta__frentes {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.5rem, 4vw, 3.5rem);
+    padding-block: var(--vao-secao);
+  }
+
+  .luta__frente {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 1rem clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+
+  .luta__frente h4 {
+    margin: 0;
+    font-family: var(--display);
+    font-size: var(--t-cabeca);
+    font-weight: 400;
+    line-height: 0.9;
+    text-transform: uppercase;
+    color: var(--vinho);
+  }
+
+  .luta__frente div {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+  }
+
+  .luta__fonte {
+    font-size: var(--t-pequeno);
+  }
+
+  /* O muro de lambe-lambes, no campo preto */
+  .luta__muro {
+    padding-block: clamp(4rem, 8vw, 7rem);
+    background: var(--tinta);
+    color: var(--marfim);
+  }
+
+  .luta__galeria {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(1rem, 2.5vw, 2rem);
+    align-items: start;
+  }
+
+  .luta__foto :global(img) {
+    aspect-ratio: 4 / 3;
+  }
+
+  .luta__foto :global(figcaption) {
+    color: var(--areia);
+  }
+
+  .luta__foto--1 { grid-column: 1 / span 7; transform: rotate(-1.5deg); }
+  .luta__foto--2 { grid-column: 8 / span 5; margin-top: 14%; transform: rotate(2deg); }
+  .luta__foto--2 :global(img) { aspect-ratio: 4 / 5; }
+  .luta__foto--3 { grid-column: 2 / span 5; margin-top: -6%; transform: rotate(1deg); }
+  .luta__foto--4 { grid-column: 7 / span 6; margin-top: 8%; transform: rotate(-2deg); }
+  .luta__foto--5 { grid-column: 1 / span 6; transform: rotate(1.5deg); }
+  .luta__foto--6 { grid-column: 8 / span 4; margin-top: 6%; transform: rotate(-1deg); }
+  .luta__foto--6 :global(img) { aspect-ratio: 2 / 3; object-position: center 30%; }
+  .luta__foto--7 { grid-column: 1 / span 5; transform: rotate(-2deg); }
+  .luta__foto--8 { grid-column: 6 / span 7; margin-top: 5%; transform: rotate(1deg); }
+
+  .luta__citacao {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+
+  .luta__citacao blockquote {
+    grid-column: 2 / span 9;
+    margin: 0;
+  }
+
+  .luta__citacao blockquote p {
+    font-size: clamp(1.5rem, 1.1rem + 1.3vw, 2.25rem);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .luta__citacao figcaption {
+    grid-column: 2 / span 9;
+    margin-top: 1.25rem;
+    color: var(--areia);
+  }
+
+  /* O cartão de resposta */
+  .luta__chamada {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2rem;
+    align-items: end;
+    padding: clamp(4rem, 8vw, 7rem) var(--margem) 0;
+    background: var(--vinho);
+    color: var(--marfim);
+    overflow: hidden;
+  }
+
+  .luta__chamada-texto {
+    grid-column: 1 / span 4;
+    align-self: end;
+    margin-bottom: 4rem;
+    font-size: var(--t-lead);
+    line-height: 1.3;
+  }
+
+  .luta__cartao {
+    grid-column: 6 / span 7;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    margin-bottom: -60px;
+    padding: 3rem 3rem calc(3rem + 60px);
+    background: var(--marfim);
+    color: var(--tinta);
+    text-align: center;
+    transform: rotate(2deg);
+    transform-origin: center bottom;
+  }
+
+  .luta__cartao h3 {
+    font-size: var(--t-cabeca);
+    max-width: 12ch;
+  }
+
+  .luta__cartao p {
+    max-width: 36ch;
+  }
+
+  .luta__acao {
+    width: 100%;
+    min-height: 3.5rem;
+  }
+
+  @media (max-width: 899px) {
+    h2 {
+      font-size: 9.6vw;
+    }
+
+    .luta__frente {
+      grid-template-columns: 1fr;
+    }
+
+    .luta__frente h4 {
+      font-size: 11vw;
+    }
+
+    .luta__galeria {
+      grid-template-columns: 1fr 1fr;
+      padding-inline: calc(var(--margem) + 0.5rem);
+    }
+
+    .luta__foto {
+      transform: none !important;
+    }
+
+    .luta__foto {
+      grid-column: 1 / -1 !important;
+      margin-top: 0 !important;
+    }
+
+    .luta__foto--2,
+    .luta__foto--3,
+    .luta__foto--6,
+    .luta__foto--7 {
+      grid-column: span 1 !important;
+    }
+
+    .luta__citacao {
+      grid-template-columns: 1fr;
+    }
+
+    .luta__citacao blockquote,
+    .luta__citacao figcaption {
+      grid-column: 1 / -1;
+    }
+
+    .luta__citacao blockquote p {
+      font-size: 1.375rem;
+    }
+
+    .luta__chamada {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      min-height: 0;
+      padding-top: 4rem;
+    }
+
+    .luta__chamada-texto {
+      margin-bottom: 0;
+    }
+
+    .luta__cartao {
+      width: 90%;
+      align-self: center;
+      padding: 2rem 1.5rem calc(2rem + 60px);
+      transform: rotate(1deg);
+    }
+
+    .luta__cartao h3 {
+      font-size: 11vw;
+    }
+  }
+</style>

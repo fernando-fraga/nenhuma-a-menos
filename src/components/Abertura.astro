@@ -1,0 +1,277 @@
+---
+/**
+ * Seção 1 — Apresentação e homenagem.
+ * Um cartaz de ato: campo vinho com o nome de Luana, e embaixo a faixa preta do movimento,
+ * "Nenhuma Luana a menos", como a faixa pintada à mão que abre as caminhadas.
+ * Luana em vida fica colada sobre a emenda.
+ * Nenhuma imagem de violência aqui.
+ */
+import Foto from './Foto.astro';
+import { site } from '../conteudo/site';
+import { fotos } from '../conteudo/fotos';
+
+const { homenageada } = site;
+const partes = homenageada.nome.split(' ');
+const linha1 = partes.slice(0, 2).join(' '); // "Luana Barbosa"
+const linha2 = partes.slice(2).join(' '); // "dos Reis"
+const [nasc, morte] = homenageada.periodoDeVida.split('–');
+// "Nenhuma Luana" / "a Menos": no celular o nome do projeto quebra sempre neste ponto
+const corte = site.titulo.lastIndexOf(' a ');
+const projeto = corte > 0 ? [site.titulo.slice(0, corte), site.titulo.slice(corte + 1)] : [site.titulo];
+---
+
+<header class="topo">
+  <a class="topo__marca" href="#inicio">{site.titulo}</a>
+  <nav aria-label="Seções do memorial">
+    <ul>
+      <li><a href="#historia">História</a></li>
+      <li><a href="#linha-do-tempo">Linha do tempo</a></li>
+      <li><a href="#acervo">Acervo</a></li>
+      <li><a href="#luta">A luta</a></li>
+    </ul>
+  </nav>
+</header>
+
+<section class="abertura" id="inicio" aria-labelledby="titulo-abertura">
+  <div class="abertura__campo">
+    <h1 id="titulo-abertura" class="abertura__nome">
+      <span>{linha1}</span>
+      <span>{linha2}</span>
+    </h1>
+    <p class="abertura__datas">
+      <span class="sr-only">Viveu de </span>{nasc}<span aria-hidden="true">—</span><span class="sr-only"> a </span>{morte}
+    </p>
+  </div>
+
+  <div class="abertura__faixa">
+    <p class="abertura__projeto">{projeto.map((parte, i) => <>{i > 0 && ' '}<span>{parte}</span></>)}</p>
+    <div class="abertura__linha">
+      <p class="abertura__frase">
+        Um memorial para a vida de Luana e para a luta por justiça que o seu nome mobiliza.
+      </p>
+      <a class="botao abertura__acao" href="#historia">
+        Conheça sua história <span class="seta" aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </div>
+
+  <div class="abertura__retrato" data-obturador="topo">
+    <Foto foto={fotos.luanaDiploma} carregamento="eager" sizes="(min-width: 900px) 30vw, 60vw" legenda={false} />
+  </div>
+</section>
+
+<style>
+  .topo {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 10;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    padding: 1.25rem var(--margem);
+    color: var(--marfim);
+  }
+
+  .topo__marca {
+    font-family: var(--display);
+    font-size: 1.375rem;
+    line-height: 1;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .topo ul {
+    display: flex;
+    gap: clamp(1.25rem, 2.5vw, 2.5rem);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .topo nav a {
+    position: relative;
+    display: inline-block;
+    padding-block: 0.4rem;
+    font-weight: 500;
+    font-size: var(--t-pequeno);
+    text-decoration: none;
+  }
+
+  /* Sublinhado que se estende no hover: um traço cheio, não um gradiente */
+  .topo nav a::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 0.3s var(--ease);
+  }
+
+  .topo nav a:hover::after,
+  .topo nav a:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  .abertura {
+    position: relative;
+    display: grid;
+    grid-template-rows: 70fr 30fr;
+    height: 100svh;
+    min-height: 40rem;
+    max-height: 70rem;
+    overflow: clip;
+  }
+
+  .abertura__campo {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(1.25rem, 3vh, 2.25rem);
+    padding: 5rem var(--margem) 2rem;
+    background: var(--vinho);
+    color: var(--marfim);
+  }
+
+  .abertura__nome {
+    font-size: clamp(4.5rem, 0.5rem + 10vw, 11.25rem);
+    line-height: 0.84;
+    max-width: 62%;
+  }
+
+  .abertura__nome span {
+    display: block;
+    white-space: nowrap;
+  }
+
+  .abertura__datas {
+    font-family: var(--display);
+    font-size: var(--t-cabeca);
+    line-height: 0.9;
+    color: var(--areia);
+    font-variant-numeric: lining-nums;
+  }
+
+  /* A faixa do movimento: preta, letras claras, de borda a borda */
+  .abertura__faixa {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: clamp(0.75rem, 1.6vh, 1.25rem);
+    padding: 1.25rem var(--margem);
+    background: var(--tinta);
+    color: var(--marfim);
+  }
+
+  .abertura__projeto {
+    font-family: var(--display);
+    font-size: clamp(3rem, 1rem + 5.4vw, 7rem);
+    line-height: 0.9;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .abertura__linha {
+    display: flex;
+    align-items: center;
+    gap: 1rem 2rem;
+    max-width: 66vw;
+  }
+
+  .abertura__frase {
+    max-width: 44ch;
+    font-size: var(--t-corpo);
+    line-height: 1.4;
+    color: var(--areia);
+  }
+
+  .abertura__acao {
+    flex: none;
+  }
+
+  .abertura__acao:hover {
+    background: var(--marfim);
+    color: var(--tinta);
+  }
+
+  /* O retrato colado como um recorte de cartaz, sobre a emenda dos dois campos */
+  .abertura__retrato {
+    position: absolute;
+    z-index: 2;
+    right: 4vw;
+    bottom: calc(30% - 9vw);
+    width: 26vw;
+    max-width: 28rem;
+    aspect-ratio: 3 / 4;
+    transform: rotate(5deg);
+  }
+
+  .abertura__retrato :global(.foto),
+  .abertura__retrato :global(.foto__quadro) {
+    height: 100%;
+  }
+
+  .abertura__retrato :global(.foto__quadro) {
+    border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  }
+
+  @media (max-width: 899px) {
+    .topo nav {
+      display: none;
+    }
+
+    .abertura {
+      grid-template-rows: 60fr 40fr;
+      min-height: 40rem;
+    }
+
+    .abertura__campo {
+      justify-content: flex-start;
+      padding-top: 12svh;
+    }
+
+    .abertura__nome {
+      font-size: 15vw;
+      max-width: none;
+    }
+
+    .abertura__datas {
+      font-size: 12vw;
+    }
+
+    .abertura__retrato {
+      right: var(--margem);
+      bottom: calc(40% + 1rem);
+      width: 46vw;
+      max-height: 34svh;
+      aspect-ratio: auto;
+      height: 61vw;
+    }
+
+    .abertura__projeto {
+      font-size: 13vw;
+    }
+
+    .abertura__projeto span {
+      display: block;
+    }
+
+    .abertura__linha {
+      flex-direction: column;
+      align-items: stretch;
+      max-width: none;
+    }
+
+    .abertura__retrato :global(.foto__vaga) {
+      padding-bottom: 1rem;
+    }
+
+    .abertura__retrato :global(.foto__vaga-texto) {
+      font-size: 1.25rem;
+    }
+  }
+</style>

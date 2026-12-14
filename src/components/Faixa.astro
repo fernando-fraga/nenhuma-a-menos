@@ -1,0 +1,143 @@
+---
+/**
+ * A faixa: as palavras de ordem dos atos correndo de borda a borda, como o tecido
+ * pintado à mão que abre as caminhadas. Parada sob prefers-reduced-motion.
+ */
+import { palavrasDeOrdem } from '../conteudo/manifesto';
+
+const { frases, legenda } = palavrasDeOrdem;
+---
+
+<div class="faixa" data-faixa>
+  <div class="faixa__tecido">
+    <p class="sr-only">{frases.join('. ')}.</p>
+    <div class="faixa__trilho" aria-hidden="true">
+      {[0, 1].map(() => (
+        <span class="faixa__grupo">
+          {frases.map((f) => (
+            <span class="faixa__frase">{f}</span>
+          ))}
+        </span>
+      ))}
+    </div>
+  </div>
+  <div class="faixa__rodape">
+    <p class="faixa__legenda">{legenda}</p>
+    <button type="button" class="faixa__pausa" data-pausa>Pausar a faixa</button>
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-faixa]').forEach((faixa) => {
+    const botao = faixa.querySelector<HTMLButtonElement>('[data-pausa]');
+    botao?.addEventListener('click', () => {
+      const pausada = faixa.toggleAttribute('data-pausada');
+      botao.textContent = pausada ? 'Continuar a faixa' : 'Pausar a faixa';
+    });
+  });
+</script>
+
+<style>
+  .faixa__tecido {
+    display: flex;
+    align-items: center;
+    min-height: 34vh;
+    background: var(--tinta);
+    color: var(--marfim);
+    overflow: hidden;
+  }
+
+  .faixa__trilho {
+    display: flex;
+    width: max-content;
+    animation: correr 70s linear infinite;
+  }
+
+  .faixa__grupo {
+    display: flex;
+    flex: none;
+  }
+
+  .faixa__frase {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--display);
+    font-size: clamp(4rem, 8vw, 9rem);
+    line-height: 1;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* Ponto cheio entre as frases, um terço da altura das maiúsculas */
+  .faixa__frase::after {
+    content: '';
+    width: 0.24em;
+    height: 0.24em;
+    margin-inline: 0.45em;
+    border-radius: 50%;
+    background: var(--vinho);
+  }
+
+  .faixa[data-pausada] .faixa__trilho,
+  .faixa__tecido:hover .faixa__trilho {
+    animation-play-state: paused;
+  }
+
+  .faixa__rodape {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem 2rem;
+    padding: 1.25rem var(--margem) 0;
+  }
+
+  .faixa__legenda {
+    max-width: 52ch;
+    font-size: var(--t-corpo);
+  }
+
+  .faixa__pausa {
+    flex: none;
+    min-height: 2.75rem;
+    padding: 0.5rem 1rem;
+    border: 0;
+    background: var(--areia);
+    color: var(--tinta);
+    font: 500 var(--t-pequeno) / 1 var(--texto);
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+  }
+
+  .faixa__pausa:hover {
+    background: var(--tinta);
+    color: var(--marfim);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faixa__pausa {
+      display: none;
+    }
+  }
+
+  @keyframes correr {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faixa__trilho {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 899px) {
+    .faixa__tecido {
+      min-height: 22vh;
+    }
+
+    .faixa__frase {
+      font-size: 15vw;
+    }
+  }
+</style>

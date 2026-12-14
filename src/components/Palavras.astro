@@ -1,0 +1,74 @@
+---
+/**
+ * As cinco palavras, compostas como as linhas de um cartaz de ato:
+ * alternam entre as duas margens, e a última, "Resistência.", atravessa a página em vinho.
+ */
+import { site } from '../conteudo/site';
+
+const palavras = site.homenageada.palavras;
+---
+
+<section class="palavras" aria-labelledby="titulo-palavras">
+  <h2 id="titulo-palavras" class="sr-only">Quem foi Luana</h2>
+  <ul>
+    {palavras.map((p) => <li data-entrada="fade">{p}</li>)}
+  </ul>
+</section>
+
+<style>
+  .palavras {
+    padding: clamp(4rem, 7vw, 5rem) var(--margem);
+    background: var(--marfim);
+  }
+
+  ul {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    font-family: var(--display);
+    font-size: var(--t-grito);
+    line-height: 0.92;
+    text-transform: uppercase;
+    color: var(--tinta);
+    transition: color 0.25s ease;
+  }
+
+  li:hover {
+    color: var(--vinho);
+  }
+
+  /* Uma linha em cada margem, como um cartaz composto à mão */
+  li:nth-child(even) {
+    align-self: flex-end;
+  }
+
+  li:nth-child(3) {
+    align-self: center;
+  }
+
+  /* A última palavra é a que fica: em vinho, de margem a margem. */
+  li:last-child {
+    align-self: stretch;
+    margin-top: 0.3em;
+    /* calculado para a palavra ocupar a largura entre as margens */
+    font-size: clamp(4.5rem, 19.4vw, 24rem);
+    line-height: 0.86;
+    color: var(--vinho);
+  }
+
+  @media (max-width: 899px) {
+    li {
+      font-size: 17vw;
+      line-height: 1.14;
+    }
+
+    li:last-child {
+      font-size: 18.8vw;
+    }
+  }
+</style>

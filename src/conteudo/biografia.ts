@@ -12,7 +12,7 @@ export const biografia = {
 
   /** Parágrafo de destaque que abre a narrativa. */
   abertura:
-    '“Mãe, artista, desenhista e defensora dos direitos humanos. Uma mulher negra, lésbica e periférica, cuja existência era atravessada pela arte, pelo afeto e pela luta.”',
+    'Mãe, artista, desenhista e defensora dos direitos humanos. Uma mulher negra, lésbica e periférica, cuja existência era atravessada pela arte, pelo afeto e pela luta.',
 
   paragrafos: [
     'Luana Barbosa dos Reis nasceu em 12 de novembro de 1981, dois dias depois de seu pai, Luis, ser assassinado em São Paulo.',

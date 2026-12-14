@@ -5,7 +5,7 @@ import { fotos } from './fotos';
  * Todas as fotos desta seção são exibidas em preto e branco (posteriores à morte de Luana).
  */
 export const mobilizacao = {
-  titulo: 'A nossa luta não pode parar',
+  titulo: 'A luta por justiça continua',
   abertura:
     'Desde abril de 2016, a família de Luana, coletivos de mulheres negras e lésbicas e movimentos de direitos humanos mantêm viva a sua memória e cobram justiça.',
 

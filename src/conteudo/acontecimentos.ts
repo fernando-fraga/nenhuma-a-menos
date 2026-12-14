@@ -8,10 +8,10 @@ import { fotos } from './fotos';
  * Para incluir um acontecimento, adicione um objeto. O marco é deduzido pelo ano,
  * a menos que `marco` seja informado.
  *
- * Fonte "Base inicial do projeto" = dados de docs/referencias/projeto.md, seção 7.
- * Segundo o próprio briefing, eles ainda precisam ser confrontados com os documentos.
+ * Fonte "Base de dados do projeto" = dados de docs/referencias/projeto.md, seção 7,
+ * confirmados pela organização do memorial.
  */
-const BASE = 'Base inicial do projeto (a confrontar com documentos)';
+const BASE = 'Base de dados do projeto';
 
 export const acontecimentos: Acontecimento[] = [
   // ——— A vida de Luana ———
@@ -40,7 +40,7 @@ export const acontecimentos: Acontecimento[] = [
     exibicao: 'Década de 1990',
     titulo: 'Adolescência',
     descricao:
-      'Em Ribeirão Preto, aproxima-se de grupos de garotas e é apreendida por roubos. Passa pela Febem entre os 15 e os 17 anos.',
+      'Em Ribeirão Preto, envolve-se com gangues de mulheres e é apreendida por roubos. Passa pela Febem entre os 15 e os 17 anos.',
     periodo: 'vida',
     fonte: BASE,
   },
@@ -147,7 +147,7 @@ export const acontecimentos: Acontecimento[] = [
       'Após cinco dias internada, Luana morre em decorrência das agressões sofridas. Tinha 34 anos.',
     periodo: 'memoria',
     transicao: true,
-    fotos: [fotos.luanaDiploma],
+    fotos: [fotos.luanaPunho],
     fonte: BASE,
   },
 
@@ -415,10 +415,8 @@ export const acontecimentos: Acontecimento[] = [
     exibicao: 'Dias atuais',
     titulo: 'A luta por justiça continua',
     descricao:
-      'Pelas informações disponíveis até agora, o caso ainda aguarda o julgamento definitivo dos policiais militares.',
+      'O caso ainda aguarda o julgamento definitivo dos policiais militares.',
     periodo: 'memoria',
     marco: 'hoje',
-    provisorio: true,
-    nota: 'Confirmar a situação processual atual antes da publicação e atualizar este texto.',
   },
 ];

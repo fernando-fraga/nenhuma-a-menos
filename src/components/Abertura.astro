@@ -3,14 +3,19 @@
  * Seção 1 — Apresentação e homenagem.
  * Um cartaz de ato: campo vinho com o nome de Luana, e embaixo a faixa preta do movimento,
  * "Nenhuma Luana a menos", como a faixa pintada à mão que abre as caminhadas.
- * Luana em vida fica colada sobre a emenda.
+ * Luana, no retrato desenhado da formatura, surge por trás da faixa do movimento, impressa em
+ * duas cores. Um rastro líquido que segue o mouse (ou um toque, no celular) abre, só no campo
+ * vinho, flores impressas na mesma tinta do fundo e, sobre o retrato, devolve as cores a Luana.
  * Nenhuma imagem de violência aqui.
  */
-import Foto from './Foto.astro';
+import { Image, getImage } from 'astro:assets';
 import { site } from '../conteudo/site';
-import { fotos } from '../conteudo/fotos';
+import { retrato } from '../conteudo/fotos';
 
 const { homenageada } = site;
+// As flores e o retrato em cores são pintados pelo script do rastro, a partir destes arquivos.
+const floresUrl = (await getImage({ src: retrato.flores, width: 1942, format: 'webp', quality: 80 })).src;
+const corUrl = (await getImage({ src: retrato.cor, width: 784, format: 'webp', quality: 85 })).src;
 const partes = homenageada.nome.split(' ');
 const linha1 = partes.slice(0, 2).join(' '); // "Luana Barbosa"
 const linha2 = partes.slice(2).join(' '); // "dos Reis"
@@ -32,8 +37,15 @@ const projeto = corte > 0 ? [site.titulo.slice(0, corte), site.titulo.slice(cort
   </nav>
 </header>
 
-<section class="abertura" id="inicio" aria-labelledby="titulo-abertura">
+<section
+  class="abertura"
+  id="inicio"
+  aria-labelledby="titulo-abertura"
+  data-flores={floresUrl}
+  data-cor={corUrl}
+>
   <div class="abertura__campo">
+    <canvas class="abertura__flores" aria-hidden="true"></canvas>
     <h1 id="titulo-abertura" class="abertura__nome">
       <span>{linha1}</span>
       <span>{linha2}</span>
@@ -55,9 +67,21 @@ const projeto = corte > 0 ? [site.titulo.slice(0, corte), site.titulo.slice(cort
     </div>
   </div>
 
-  <div class="abertura__retrato" data-obturador="topo">
-    <Foto foto={fotos.luanaDiploma} carregamento="eager" sizes="(min-width: 900px) 30vw, 60vw" legenda={false} />
-  </div>
+  <figure class="abertura__retrato" data-obturador="topo">
+    <div class="foto__quadro">
+      <Image
+        class="abertura__retrato-base"
+        src={retrato.src}
+        alt={retrato.alt}
+        widths={[400, 600, 784]}
+        sizes="(min-width: 900px) 32vw, 46vw"
+        quality={85}
+        loading="eager"
+        fetchpriority="high"
+      />
+      <canvas class="abertura__retrato-cor" aria-hidden="true"></canvas>
+    </div>
+  </figure>
 </section>
 
 <style>
@@ -118,6 +142,7 @@ const projeto = corte > 0 ? [site.titulo.slice(0, corte), site.titulo.slice(cort
   }
 
   .abertura {
+    --altura-abertura: clamp(40rem, 100svh, 70rem);
     position: relative;
     display: grid;
     grid-template-rows: 70fr 30fr;
@@ -198,25 +223,67 @@ const projeto = corte > 0 ? [site.titulo.slice(0, corte), site.titulo.slice(cort
     color: var(--tinta);
   }
 
-  /* O retrato colado como um recorte de cartaz, sobre a emenda dos dois campos */
-  .abertura__retrato {
-    position: absolute;
-    z-index: 2;
-    right: 4vw;
-    bottom: calc(30% - 9vw);
-    width: 26vw;
-    max-width: 28rem;
-    aspect-ratio: 3 / 4;
-    transform: rotate(5deg);
+  /*
+   * O retrato surge por trás da faixa: a faixa fica por cima e corta o peito, escondendo
+   * a parte de baixo da beca (--oculto, uma fração da altura do desenho).
+   * Largura: no máximo 31vw, para o capelo não chegar ao nome; e, em telas baixas,
+   * o que cabe no campo vinho abaixo do menu.
+   */
+  .abertura__faixa {
+    position: relative;
+    z-index: 3;
+    overflow: clip;
   }
 
-  .abertura__retrato :global(.foto),
-  .abertura__retrato :global(.foto__quadro) {
+  /* O campo vinho guarda as flores; o texto fica sempre por cima delas */
+  .abertura__campo {
+    position: relative;
+  }
+
+  .abertura__campo > :not(canvas) {
+    position: relative;
+    z-index: 2;
+  }
+
+  .abertura__retrato {
+    --oculto: 0.18;
+    --w: min(31vw, calc((var(--altura-abertura) * 0.7 - 4.5rem) * 0.775 / (1 - var(--oculto))));
+    position: absolute;
+    z-index: 2;
+    right: var(--margem);
+    bottom: calc(30% - var(--w) / 0.775 * var(--oculto));
+    width: var(--w);
+    aspect-ratio: 784 / 1011;
+    margin: 0;
+  }
+
+  .abertura__retrato .foto__quadro {
+    position: relative;
     height: 100%;
   }
 
-  .abertura__retrato :global(.foto__quadro) {
-    border-radius: 50% 50% 0 0 / 34% 34% 0 0;
+  .abertura__retrato img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: right bottom;
+  }
+
+  /*
+   * As flores cobrem só o campo vinho, por baixo do texto e do retrato; a faixa preta fica intacta.
+   * Sem script as telas ficam vazias: vale o cartaz em duas cores.
+   */
+  .abertura__flores,
+  .abertura__retrato-cor {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   @media (max-width: 899px) {
@@ -244,12 +311,8 @@ const projeto = corte > 0 ? [site.titulo.slice(0, corte), site.titulo.slice(cort
     }
 
     .abertura__retrato {
-      right: var(--margem);
-      bottom: calc(40% + 1rem);
-      width: 46vw;
-      max-height: 34svh;
-      aspect-ratio: auto;
-      height: 61vw;
+      --w: min(48vw, calc(var(--altura-abertura) * 0.26));
+      bottom: calc(40% - var(--w) / 0.775 * var(--oculto));
     }
 
     .abertura__projeto {
@@ -265,13 +328,264 @@ const projeto = corte > 0 ? [site.titulo.slice(0, corte), site.titulo.slice(cort
       align-items: stretch;
       max-width: none;
     }
-
-    .abertura__retrato :global(.foto__vaga) {
-      padding-bottom: 1rem;
-    }
-
-    .abertura__retrato :global(.foto__vaga-texto) {
-      font-size: 1.25rem;
-    }
   }
 </style>
+
+<script>
+  /**
+   * Rastro líquido: o mouse abre as flores no fundo da abertura e devolve as cores a Luana por onde
+   * passa. Cada gota do rastro é um campo macio; os campos se somam e a máscara é cortada num limiar,
+   * então gotas próximas se fundem numa mancha sólida de borda definida (como mercúrio), e o rastro
+   * some encolhendo rápido atrás do cursor. Parado, a gota fica onde está.
+   *
+   * Uma máscara em meia resolução guarda as gotas (cada uma com a hora em que nasceu); a cada quadro
+   * ela é redesenhada, cortada no limiar e usada para recortar as flores (tela
+   * do campo vinho) e o retrato em cores (tela do retrato). O laço só roda enquanto há rastro.
+   * No toque, cada toque deixa uma mancha que se desfaz sozinha.
+   * Com movimento reduzido: sem atraso nem rastro, só o pincel sob o cursor.
+   */
+  const abertura = document.querySelector<HTMLElement>('.abertura');
+  const campo = abertura?.querySelector<HTMLElement>('.abertura__campo');
+  const retrato = abertura?.querySelector<HTMLElement>('.abertura__retrato');
+  const telaFlores = campo?.querySelector<HTMLCanvasElement>('canvas.abertura__flores');
+  const telaRetrato = retrato?.querySelector<HTMLCanvasElement>('canvas.abertura__retrato-cor');
+
+  if (abertura && campo && retrato && telaFlores && telaRetrato) {
+    const reduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const ESCALA = 0.5; // resolução da máscara: a tinta é macia, meia resolução basta
+    const PINCEL = 0.065; // raio do campo de cada gota, em fração da largura da abertura
+    const VIDA = 900; // ms até uma gota do rastro sumir
+    const SEGUIR = 0.3; // quanto a gota anda até o cursor a cada quadro
+    // o limiar do campo somado (0–255): abaixo some, acima é sólido; a faixa entre os dois é a borda
+    const LIMIAR_BAIXO = 96;
+    const LIMIAR_ALTO = 176;
+
+    type Marca = { x: number; y: number; r: number; nasce: number; vida: number; forca: number };
+    let marcas: Marca[] = [];
+    const cabeca = { x: 0, y: 0, r: 0, presenca: 0 };
+    const alvo = { x: 0, y: 0 };
+    let dentro = false;
+    let quadro = 0;
+
+    // o campo de uma gota: forte no centro, caindo suave até a borda
+    const pincel = document.createElement('canvas');
+    pincel.width = pincel.height = 128;
+    {
+      const c = pincel.getContext('2d')!;
+      const g = c.createRadialGradient(64, 64, 0, 64, 64, 64); // taste-skill-ignore: forma do pincel da máscara, não pinta cor na página
+      g.addColorStop(0, 'rgba(0,0,0,1)');
+      g.addColorStop(0.25, 'rgba(0,0,0,0.88)');
+      g.addColorStop(0.5, 'rgba(0,0,0,0.56)');
+      g.addColorStop(0.75, 'rgba(0,0,0,0.2)');
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g;
+      c.fillRect(0, 0, 128, 128);
+    }
+
+    const mascara = document.createElement('canvas');
+    const cm = mascara.getContext('2d', { willReadFrequently: true })!;
+    const cf = telaFlores.getContext('2d')!;
+    const cr = telaRetrato.getContext('2d')!;
+
+    let W = 0;
+    let H = 0;
+    let dpr = 1;
+    let alturaCampo = 0;
+    const ret = { x: 0, y: 0, w: 0, h: 0 };
+
+    const medir = () => {
+      const a = abertura.getBoundingClientRect();
+      const f = campo.getBoundingClientRect();
+      const r = retrato.getBoundingClientRect();
+      W = a.width;
+      H = a.height;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      mascara.width = Math.ceil(W * ESCALA);
+      mascara.height = Math.ceil(H * ESCALA);
+      alturaCampo = f.height;
+      telaFlores.width = Math.round(W * dpr);
+      telaFlores.height = Math.round(alturaCampo * dpr);
+      telaRetrato.width = Math.round(r.width * dpr);
+      telaRetrato.height = Math.round(r.height * dpr);
+      Object.assign(ret, { x: r.left - a.left, y: r.top - a.top, w: r.width, h: r.height });
+      pedir();
+    };
+
+    let flores: HTMLImageElement | null = null;
+    let cor: HTMLImageElement | null = null;
+    const carregar = (src: string) =>
+      new Promise<HTMLImageElement>((ok, erro) => {
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => ok(img);
+        img.onerror = erro;
+        img.src = src;
+      });
+    // depois do carregamento da página, para não disputar banda com o retrato e o texto
+    const iniciar = () =>
+      Promise.all([carregar(abertura.dataset.flores!), carregar(abertura.dataset.cor!)])
+        .then(([f, c]) => {
+          flores = f;
+          cor = c;
+          medir();
+        })
+        .catch(() => {});
+    if (document.readyState === 'complete') iniciar();
+    else window.addEventListener('load', iniciar, { once: true });
+    new ResizeObserver(() => medir()).observe(abertura);
+
+    // pequenas irregularidades deixam a borda da tinta orgânica, longe do círculo de lanterna
+    const marcar = (x: number, y: number, r: number, agora: number, vida = VIDA, forca = 0.75) => {
+      const d = r * 0.12;
+      marcas.push({
+        x: x + (Math.random() - 0.5) * d,
+        y: y + (Math.random() - 0.5) * d,
+        r: r * (0.8 + Math.random() * 0.4),
+        nasce: agora,
+        vida,
+        forca,
+      });
+    };
+
+    const desenharMascara = (agora: number) => {
+      cm.globalCompositeOperation = 'source-over';
+      cm.clearRect(0, 0, mascara.width, mascara.height);
+      // os campos se somam: duas gotas próximas viram uma só
+      cm.globalCompositeOperation = 'lighter';
+      for (const m of marcas) {
+        const t = 1 - (agora - m.nasce) / m.vida;
+        if (t <= 0) continue;
+        cm.globalAlpha = m.forca;
+        const r = m.r * (0.3 + 0.7 * t * t * (3 - 2 * t)) * ESCALA; // a gota encolhe até sumir
+        cm.drawImage(pincel, m.x * ESCALA - r, m.y * ESCALA - r, r * 2, r * 2);
+      }
+      if (cabeca.presenca > 0.01) {
+        cm.globalAlpha = 1;
+        const r = cabeca.r * cabeca.presenca * ESCALA;
+        cm.drawImage(pincel, cabeca.x * ESCALA - r, cabeca.y * ESCALA - r, r * 2, r * 2);
+      }
+      cm.globalAlpha = 1;
+      cm.globalCompositeOperation = 'source-over';
+
+      // o limiar: sólido por dentro, borda curta e lisa (a ampliação da meia resolução a suaviza)
+      const quadroMascara = cm.getImageData(0, 0, mascara.width, mascara.height);
+      const d = quadroMascara.data;
+      const ganho = 255 / (LIMIAR_ALTO - LIMIAR_BAIXO);
+      for (let i = 3; i < d.length; i += 4) {
+        const a = d[i];
+        d[i] = a <= LIMIAR_BAIXO ? 0 : a >= LIMIAR_ALTO ? 255 : (a - LIMIAR_BAIXO) * ganho;
+      }
+      cm.putImageData(quadroMascara, 0, 0);
+    };
+
+    const compor = () => {
+      if (!flores || !cor) return;
+      const w = telaFlores.width;
+      const h = telaFlores.height;
+      cf.globalCompositeOperation = 'source-over';
+      cf.clearRect(0, 0, w, h);
+      // o campo começa no topo da abertura: só o trecho da máscara que cai sobre ele
+      cf.drawImage(mascara, 0, 0, mascara.width, alturaCampo * ESCALA, 0, 0, w, h);
+      cf.globalCompositeOperation = 'source-in';
+      const k = Math.max(w / flores.naturalWidth, h / flores.naturalHeight);
+      const fw = flores.naturalWidth * k;
+      const fh = flores.naturalHeight * k;
+      cf.drawImage(flores, (w - fw) / 2, (h - fh) / 2, fw, fh);
+      cf.globalCompositeOperation = 'source-over';
+
+      const rw = telaRetrato.width;
+      const rh = telaRetrato.height;
+      cr.globalCompositeOperation = 'source-over';
+      cr.clearRect(0, 0, rw, rh);
+      cr.drawImage(mascara, ret.x * ESCALA, ret.y * ESCALA, ret.w * ESCALA, ret.h * ESCALA, 0, 0, rw, rh);
+      cr.globalCompositeOperation = 'source-in';
+      cr.drawImage(cor, 0, 0, rw, rh);
+      cr.globalCompositeOperation = 'source-over';
+    };
+
+    const passo = (agora: number) => {
+      quadro = 0;
+      const base = W * PINCEL;
+      if (dentro) {
+        const k = reduzido.matches ? 1 : SEGUIR;
+        const nx = cabeca.x + (alvo.x - cabeca.x) * k;
+        const ny = cabeca.y + (alvo.y - cabeca.y) * k;
+        const dist = Math.hypot(nx - cabeca.x, ny - cabeca.y);
+        // mais rápido, pincelada mais larga
+        const rAlvo = base * (0.9 + Math.min(dist / 80, 0.35));
+        cabeca.r += (rAlvo - cabeca.r) * 0.25;
+        if (!reduzido.matches && dist > 0.5) {
+          const n = Math.ceil(dist / (cabeca.r * 0.2));
+          for (let i = 1; i <= n; i++) {
+            marcar(cabeca.x + ((nx - cabeca.x) * i) / n, cabeca.y + ((ny - cabeca.y) * i) / n, cabeca.r, agora);
+          }
+        }
+        cabeca.x = nx;
+        cabeca.y = ny;
+        cabeca.presenca += (1 - cabeca.presenca) * (reduzido.matches ? 1 : 0.25);
+      } else {
+        cabeca.presenca *= reduzido.matches ? 0 : 0.82;
+      }
+      marcas = marcas.filter((m) => agora - m.nasce < m.vida);
+      desenharMascara(agora);
+      compor();
+      const andando = dentro && Math.hypot(alvo.x - cabeca.x, alvo.y - cabeca.y) > 0.3;
+      const crescendo = dentro && cabeca.presenca < 0.995;
+      if (marcas.length || andando || crescendo || (!dentro && cabeca.presenca > 0.01)) pedir();
+      else if (!dentro) {
+        cabeca.presenca = 0;
+        desenharMascara(agora);
+        compor();
+      }
+    };
+
+    function pedir() {
+      if (!quadro) quadro = requestAnimationFrame(passo);
+    }
+
+    const ponto = (e: PointerEvent) => {
+      const a = abertura.getBoundingClientRect();
+      return { x: e.clientX - a.left, y: e.clientY - a.top };
+    };
+
+    abertura.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const { x, y } = ponto(e);
+      // na faixa preta não há rastro: o cursor ali conta como fora da abertura
+      if (y > alturaCampo) {
+        if (dentro) {
+          dentro = false;
+          pedir();
+        }
+        return;
+      }
+      alvo.x = x;
+      alvo.y = y;
+      if (!dentro) {
+        // o pincel pousa onde o cursor entrou, em vez de deslizar do último ponto
+        dentro = true;
+        cabeca.x = x;
+        cabeca.y = y;
+        cabeca.r = W * PINCEL * 0.85;
+      }
+      pedir();
+    });
+
+    abertura.addEventListener('pointerleave', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      dentro = false;
+      pedir();
+    });
+
+    abertura.addEventListener('pointerup', (e) => {
+      if (e.pointerType === 'mouse') return;
+      if ((e.target as HTMLElement).closest('a, button')) return;
+      const { x, y } = ponto(e);
+      if (y > alturaCampo) return;
+      const agora = performance.now();
+      const r = W * 0.3; // no celular a abertura é estreita: a gota precisa ser maior
+      for (let i = 0; i < 6; i++) marcar(x + (Math.random() - 0.5) * r * 0.5, y + (Math.random() - 0.5) * r * 0.5, r, agora, 1600, 0.8);
+      pedir();
+    });
+  }
+</script>

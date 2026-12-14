@@ -8,7 +8,6 @@ export const palavrasDeOrdem = {
     'Nenhuma Luana a menos',
     'Luana presente',
     'Não esquecemos',
-    'Justiça comum já',
     'Lembraremos de você com beleza sempre',
   ],
   legenda:

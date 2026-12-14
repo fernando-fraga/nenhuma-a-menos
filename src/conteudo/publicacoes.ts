@@ -82,10 +82,14 @@ export const publicacoes: Publicacao[] = [
   {
     id: 'respeita-a-policia',
     titulo: '"Respeita a polícia": a violência policial como uma manifestação da violência contra mulheres no Brasil',
-    tipo: 'trabalho-academico',
+    autores: ['Daiane Carvalho'],
+    ano: 2022,
+    tipo: 'artigo',
     descricao:
-      'Trabalho de conclusão de curso que investiga as formas de violência praticadas por agentes do Estado contra mulheres, a partir de notícias, diante da insuficiência das estatísticas oficiais.',
-    url: 'http://hdl.handle.net/10183/243142',
+      'Nascido de um trabalho de conclusão de curso na UFRGS, investiga as formas de violência praticadas por agentes do Estado contra mulheres, a partir de notícias, diante da insuficiência das estatísticas oficiais.',
+    // Versão publicada na Revista Contraponto (UFRGS). O registro do TCC no LUME
+    // (http://hdl.handle.net/10183/243142) não respondia em dezembro de 2026.
+    url: 'https://seer.ufrgs.br/index.php/contraponto/article/view/129102',
     trecho:
       'A motivação da violência decorreu pela negação da vítima em ser revistada pelo policial homem.',
   },
@@ -101,26 +105,32 @@ export const publicacoes: Publicacao[] = [
   {
     id: 'mulheres-negras-psicologia',
     titulo: 'Mulheres negras, violência de gênero e psicologia: caminhos reflexivos sobre a prática profissional',
+    autores: ['Luíza Helena de Sousa Boretes'],
+    ano: 2020,
     tipo: 'artigo',
     descricao:
       'Artigo teórico sobre a prática da psicologia diante da violência de gênero contra mulheres negras, a partir da Psicologia Afrocentrada.',
-    url: 'https://repositorio.uniceub.br/jspui/handle/prefix/14482',
+    url: 'https://repositorio.uniceub.br/items/d9626f85-723f-48e8-a0d6-282cdcbfb5db',
   },
   {
     id: 'coletivos-interior-paulista',
     titulo: 'Coletivos de mulheres negras no interior paulista: modos de mobilização, organização e ações',
+    autores: ['Milena Bezerra de Oliveira'],
+    ano: 2022,
     tipo: 'trabalho-academico',
     descricao:
       'Pesquisa sobre coletivos de mulheres negras em Araraquara, Bauru, Campinas e Ribeirão Preto. Registra o "Grupo de Estudos Luana Barbosa dos Reis: identidade, memória e cotidiano".',
-    url: 'https://repositorio.unisagrado.edu.br/jspui/handle/handle/1248',
+    url: 'https://repositorio.unisagrado.edu.br/items/63101573-cc38-456e-ab91-2003aac812c5',
   },
   {
     id: 'forma-cidio',
     titulo: 'A forma-cídio e suas articulações morfológicas sob o ponto de vista da enunciação',
+    autores: ['Thalita Nogueira Dias'],
+    ano: 2019,
     tipo: 'artigo',
     descricao:
       'Estudo semântico de palavras como feminicídio e lesbocídio. Cita o caso de Luana como um dos que deram visibilidade ao termo lesbocídio.',
-    url: 'https://doi.org/10.20396/lil.v0i44.8657787',
+    url: 'https://periodicos.sbu.unicamp.br/ojs/index.php/lil/article/view/8657787',
   },
   {
     id: 'vive-em-mim-marielle',

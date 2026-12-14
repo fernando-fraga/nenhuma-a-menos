@@ -27,6 +27,8 @@ export interface Fotografia {
   credito?: string;
   /** Quando true, a imagem é provisória e deve ser substituída. */
   provisoria?: boolean;
+  /** Ponto da imagem que fica à vista quando ela é recortada (CSS object-position). */
+  posicao?: string;
 }
 
 export interface Citacao {

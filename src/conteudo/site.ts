@@ -13,15 +13,14 @@ export const site = {
   homenageada: {
     nome: 'Luana Barbosa dos Reis',
     periodoDeVida: '1981–2016',
-    palavras: ['Mulher.', 'Negra.', 'Lésbica.', 'Mãe.', 'Resistência.'],
+    palavras: ['Mulher.', 'Negra.', 'Lésbica.', 'Mãe.', 'Artista.', 'Resistência.'],
   },
 
   /**
-   * Vaquinha organizada pelo movimento para a mobilização em torno do julgamento.
-   * PROVISÓRIO: deixe vazio enquanto não houver o link atual; o botão aparece marcado como pendente.
-   * (O único link encontrado nos materiais, vaka.me/eetyvv, é de 2018 e não foi usado.)
+   * Campanha do movimento para a presença no julgamento (publicação no Instagram).
+   * Vazio = o botão aparece marcado como pendente.
    */
-  vaquinhaUrl: '',
+  vaquinhaUrl: 'https://www.instagram.com/p/DgxnkCpm2ZH/',
 
   /**
    * Mostra no site as marcações "provisório" em conteúdos que aguardam confirmação.

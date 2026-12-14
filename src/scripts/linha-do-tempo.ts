@@ -1,8 +1,8 @@
 /**
- * Linha do tempo: converte o scroll vertical em deslocamento horizontal (telas grandes),
+ * Linha do tempo: converte o scroll vertical em deslocamento horizontal (desktop e celular),
  * atualiza o indicador de progresso por marcos e conduz a transição para o preto e branco.
  *
- * Sem script, em telas pequenas ou com movimento reduzido, a linha do tempo continua
+ * Sem script, em telas muito baixas ou com movimento reduzido, a linha do tempo continua
  * sendo uma lista vertical comum, sem nenhum bloqueio de scroll.
  */
 import { gsap } from 'gsap';
@@ -10,14 +10,19 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const MODO_HORIZONTAL =
-  '(min-width: 900px) and (min-height: 560px) and (prefers-reduced-motion: no-preference)';
+const MODO_HORIZONTAL = '(min-height: 560px) and (prefers-reduced-motion: no-preference)';
 
 /**
  * Quanto de scroll vertical cada pixel de deslocamento horizontal consome.
  * Abaixo de 1, a trilha anda mais rápido que a roda do mouse: a travessia fica mais curta.
  */
 const RITMO = 0.38;
+/**
+ * Abaixo de 900px cada acontecimento ocupa a largura toda da tela: cada passo consome
+ * cerca de 250px de rolagem, seja qual for a largura (celular ou tablet).
+ */
+const PASSO_CELULAR = 250;
+const ritmo = () => (window.innerWidth < 900 ? PASSO_CELULAR / window.innerWidth : RITMO);
 
 const limitar = (v: number, min = 0, max = 1) => Math.min(max, Math.max(min, v));
 
@@ -79,7 +84,7 @@ export function iniciarLinhaDoTempo() {
 
   const mm = gsap.matchMedia();
 
-  // ——— Telas grandes: narrativa horizontal guiada pelo scroll ———
+  // ——— Narrativa horizontal guiada pelo scroll ———
   mm.add(MODO_HORIZONTAL, () => {
     secao.classList.add('is-horizontal');
     indicador.hidden = false;
@@ -133,7 +138,7 @@ export function iniciarLinhaDoTempo() {
       scrollTrigger: {
         trigger: palco,
         start: 'top top',
-        end: () => `+=${Math.round(distancia() * RITMO)}`,
+        end: () => `+=${Math.round(distancia() * ritmo())}`,
         pin: true,
         scrub: 1,
         // Ao parar de rolar, a trilha assenta no acontecimento mais próximo: nunca fica pela metade.
@@ -206,8 +211,8 @@ export function iniciarLinhaDoTempo() {
     };
   });
 
-  // ——— Telas pequenas (com movimento): transição para P&B acompanha o scroll vertical ———
-  mm.add('(max-width: 899px) and (prefers-reduced-motion: no-preference), (max-height: 559px) and (prefers-reduced-motion: no-preference)', () => {
+  // ——— Telas muito baixas (com movimento): lista vertical, e a transição para P&B acompanha o scroll ———
+  mm.add('(max-height: 559px) and (prefers-reduced-motion: no-preference)', () => {
     if (!transicao) return;
     const tween = gsap.fromTo(
       transicao,

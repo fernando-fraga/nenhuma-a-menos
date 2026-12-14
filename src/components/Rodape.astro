@@ -28,7 +28,7 @@ const palavras = site.titulo
 <footer class="rodape" aria-labelledby="titulo-rodape">
   <h2 id="titulo-rodape" class="sr-only">Créditos do memorial</h2>
 
-  <p class="rodape__marca" role="img" aria-label={site.titulo}>
+  <div class="rodape__marca" role="img" aria-label={site.titulo}>
     {palavras.map((blocos) => (
       <span class="rodape__palavra">
         {blocos.map((b) => (
@@ -38,7 +38,7 @@ const palavras = site.titulo
         ))}
       </span>
     ))}
-  </p>
+  </div>
 
   <div class="rodape__colunas">
     <div>
@@ -47,11 +47,7 @@ const palavras = site.titulo
     </div>
     <div>
       <h3>Fotografias</h3>
-      <p>
-        Registros de atos e caminhadas em Ribeirão Preto e São Paulo, a partir de 2016. Autoria das
-        imagens em identificação.
-      </p>
-      {marcar && <span class="provisorio">Créditos a confirmar</span>}
+      <p>Registros de atos e caminhadas em Ribeirão Preto e São Paulo, a partir de 2016.</p>
     </div>
     <div>
       <h3>Referências</h3>

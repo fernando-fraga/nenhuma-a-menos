@@ -1,11 +1,12 @@
 ---
 /**
  * Seção 2 — História de Luana: a pessoa antes do caso.
- * Um painel escuro recuado das bordas: o título, o desenho de Luana recortado em arco,
- * e a narrativa em coluna à direita.
+ * Um painel escuro recuado das bordas: o título, a fotografia de infância como uma cópia
+ * impressa (que acompanha a leitura) e a narrativa em coluna à direita.
  */
 import Foto from './Foto.astro';
 import { biografia } from '../conteudo/biografia';
+import { fotos } from '../conteudo/fotos';
 import { site } from '../conteudo/site';
 
 const marcar = site.mostrarMarcacoesProvisorias;
@@ -15,15 +16,12 @@ const marcar = site.mostrarMarcacoesProvisorias;
   <div class="historia__painel">
     <div class="historia__esquerda">
       <h2 id="titulo-historia" data-entrada>{biografia.titulo}</h2>
-      <div class="historia__desenho" data-entrada>
-        <Foto foto={biografia.pendentes.desenho} legenda={false} sizes="(min-width: 900px) 34vw, 86vw" />
+      <div class="historia__foto" data-entrada>
+        <Foto foto={fotos.infancia} sizes="(min-width: 900px) 52vw, 94vw" />
       </div>
     </div>
 
     <div class="historia__texto">
-      {marcar && biografia.provisorio && (
-        <p class="provisorio" data-entrada>Texto provisório, escrito a partir das fontes disponíveis</p>
-      )}
       <p class="historia__abertura" data-entrada>{biografia.abertura}</p>
       {biografia.paragrafos.map((p) => <p data-entrada>{p}</p>)}
       <p class="historia__fecho" data-entrada>{biografia.fecho}</p>
@@ -51,14 +49,13 @@ const marcar = site.mostrarMarcacoesProvisorias;
     padding: clamp(3rem, 5vw, 4.5rem) clamp(1.5rem, 4vw, 3.5rem) 0;
     background: var(--tinta);
     color: var(--marfim);
-    overflow: hidden;
+    overflow: clip;
   }
 
   .historia__esquerda {
     display: flex;
     flex-direction: column;
-    justify-content: space-between;
-    gap: 3rem;
+    gap: clamp(3rem, 6vw, 5rem);
   }
 
   h2 {
@@ -66,24 +63,24 @@ const marcar = site.mostrarMarcacoesProvisorias;
     color: var(--marfim);
   }
 
-  /* O desenho, recortado em arco e cortado pela borda de baixo do painel */
-  .historia__desenho {
-    width: min(34vw, 30rem);
-    aspect-ratio: 4 / 5;
-    margin-bottom: -6rem;
+  /*
+   * A fotografia de infância como uma cópia em papel, levemente torta, sobre o painel preto.
+   * Fica presa na tela enquanto o texto ao lado é lido.
+   */
+  .historia__foto {
+    position: sticky;
+    top: 10svh;
+    /* a coluna inteira, avançando um pouco sobre o vão até o texto */
+    width: min(calc(100% + clamp(1rem, 2.5vw, 3rem)), 56rem);
+    margin-bottom: clamp(3rem, 5vw, 4.5rem);
+    padding: clamp(0.75rem, 1.4vw, 1.1rem) clamp(0.75rem, 1.4vw, 1.1rem) 0;
+    background: var(--marfim);
+    color: var(--tinta);
+    transform: rotate(-2deg);
   }
 
-  .historia__desenho :global(.foto),
-  .historia__desenho :global(.foto__quadro) {
-    height: 100%;
-  }
-
-  .historia__desenho :global(.foto__quadro) {
-    border-radius: 50% 50% 0 0 / 38% 38% 0 0;
-  }
-
-  .historia__desenho :global(.foto__vaga) {
-    padding-top: 30%;
+  .historia__foto :global(figcaption) {
+    padding: 0.7rem 0 0.9rem;
   }
 
   .historia__texto {
@@ -149,11 +146,15 @@ const marcar = site.mostrarMarcacoesProvisorias;
       padding-bottom: 0;
     }
 
-    .historia__desenho {
-      order: 3;
+    .historia__foto {
+      position: static;
       justify-self: center;
-      width: min(60vw, 22rem);
-      margin-bottom: -4rem;
+      width: 100%;
+      margin-bottom: 0.5rem;
+    }
+
+    .historia__texto {
+      padding-bottom: clamp(3rem, 8vw, 4.5rem);
     }
   }
 </style>

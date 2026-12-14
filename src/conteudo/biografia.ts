@@ -9,12 +9,13 @@ import type { Fotografia } from './tipos';
  */
 export const biografia = {
   titulo: 'Uma vida inteira',
-  provisorio: true,
 
+  /** Parágrafo de destaque que abre a narrativa. */
   abertura:
-    'Luana Barbosa dos Reis nasceu em 12 de novembro de 1981, dois dias depois de seu pai, Luis, ser assassinado em São Paulo.',
+    '“Mãe, artista, desenhista e defensora dos direitos humanos. Uma mulher negra, lésbica e periférica, cuja existência era atravessada pela arte, pelo afeto e pela luta.”',
 
   paragrafos: [
+    'Luana Barbosa dos Reis nasceu em 12 de novembro de 1981, dois dias depois de seu pai, Luis, ser assassinado em São Paulo.',
     'Cresceu em Ribeirão Preto, criada pela mãe, Eurípedes, em meio à pobreza. Foi uma mulher negra, lésbica e mãe, moradora do Jardim Paiva II, na periferia da zona norte da cidade.',
     'A adolescência e a juventude foram atravessadas pelo sistema de punição: passou pela Febem e, já adulta, pela prisão. Essas passagens fazem parte de sua história, mas não a resumem.',
     'Ao sair, trabalhou como faxineira, garçonete, vendedora e em bufês. Em 2009, concluiu o ensino médio e tirou a carteira de motorista. Ainda no cárcere, participou de um projeto de produção artística, e um de seus desenhos foi publicado no livro "O Direito do Olhar".',
@@ -24,7 +25,7 @@ export const biografia = {
   fecho: 'É essa mulher, com a sua história inteira, que este memorial quer lembrar.',
 
   fontes: [
-    'Base de dados inicial do projeto (a confrontar com documentos)',
+    'Base de dados do projeto',
     'Gender and Racial Violence Against Afro-Brazilian LGBTQ+ Women, Oxford Research Encyclopedia',
   ],
 
@@ -34,10 +35,5 @@ export const biografia = {
       rotulo: 'Depoimento de familiar',
       descricao: 'Espaço reservado para um depoimento da família de Luana, com autorização.',
     },
-    desenho: {
-      alt: 'Desenho de Luana publicado no livro "O Direito do Olhar".',
-      legenda: 'Desenho de Luana',
-      provisoria: true,
-    } satisfies Fotografia,
   },
 };
